@@ -3,7 +3,6 @@
 require_once __DIR__ . '/../src/Ticket.php';
 
 
-
 echo "=== Activite 2 ===";
 
 $ticket1 = new Ticket(1, "Ordinateur ne demarre plus", "haute", "ouvert");
@@ -16,6 +15,8 @@ echo $ticket2->getTitle();
 $ticket2->changeTitle("Messagerie bloquee");
 echo $ticket1->getTitle();
 echo $ticket2->getTitle();
+
+
 
 echo "=== Activite 3 ===";
 
@@ -30,6 +31,8 @@ $t3->close();
 
 echo "--- Apres ---";
 $t3->display();
+
+
 
 echo "=== Activite 4 ===";
 

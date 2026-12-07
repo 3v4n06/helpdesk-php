@@ -30,3 +30,16 @@ $t3->close();
 
 echo "--- Apres ---";
 $t3->display();
+
+echo "=== Activite 4 ===";
+
+echo $t3->getTitle();                 
+
+$t3->changeTitle("Imprimante reparee");         
+echo $t3->getTitle();
+
+$t3->changePriority("critique");               
+echo $t3->getPriority();
+
+$t3->changeStatus("en_cours");                  
+echo $t3->getStatus();

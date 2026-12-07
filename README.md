@@ -31,6 +31,7 @@ php tests/test-ticket.php  # tests des activités 2, 3 et 4
 src/Ticket.php         classe Ticket
 tests/test-ticket.php  tests des activités 2, 3 et 4
 docs/modelisation.md   modélisation métier (objets, propriétés, comportements)
+docs/bilan.md          réponses aux questions de recul
 index.php              scénario de démonstration
 ```
 

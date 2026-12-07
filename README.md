@@ -1,14 +1,9 @@
 # Helpdesk PHP – Jour 1
 
-Application interne de gestion des incidents informatiques (tickets), développée en PHP orienté objet.
+Application de gestion de tickets, développée en PHP.
 
 Aujourd'hui, les demandes des collaborateurs arrivent par e-mail ou par téléphone. Le Helpdesk doit les centraliser sous forme de tickets.
-Le Jour 1 pose le socle métier : la classe `Ticket`, encapsulée et protégée par des règles métier, et une première classe `Utilisateur`.
-
-## Prérequis
-
-- PHP 8.4 en ligne de commande (version utilisée : 8.4.28)
-- Git
+Le Jour 1 pose le socle métier : la classe `Ticket`, encapsulée et protégée par des règles métier.
 
 Aucune base de données ni interface web n'est nécessaire : les objets sont manipulés en mémoire.
 
@@ -29,13 +24,11 @@ php tests/test-ticket.php  # tests des activités 2, 3 et 4
 - Fermer un ticket
 - Propriétés privées, lues avec des getters (`getId()`, `getTitle()`, `getPriority()`, `getStatus()`)
 - Une valeur invalide déclenche une `InvalidArgumentException` et n'est jamais enregistrée
-- Classe `Utilisateur` (nom complet, e-mail)
 
 ## Organisation
 
 ```
 src/Ticket.php         classe Ticket
-src/Utilisateur.php    classe Utilisateur
 tests/test-ticket.php  tests des activités 2, 3 et 4
 docs/modelisation.md   modélisation métier (objets, propriétés, comportements)
 index.php              scénario de démonstration

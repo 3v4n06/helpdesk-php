@@ -1,0 +1,38 @@
+<?php
+
+require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../src/Entity/Comment.php';
+
+function check(string $label, bool $result): void
+{
+    if ($result) {
+        echo "[OK]     " . $label;
+    } else {
+        echo "[ERREUR] " . $label;
+    }
+}
+
+echo "=== Tests des relations du ticket (activite 1) ===";
+
+$user = new User(1, "Alice Martin", "alice@example.com");
+$technician = new User(2, "Karim Dupont", "karim@example.com");
+$ticket = new Ticket(1, "Wi-Fi coupe", "Le Wi-Fi se coupe souvent.", "normale", "ouvert", $user);
+
+check("Le createur est l'utilisateur attendu", $ticket->getCreator() === $user);
+
+check("Sans affectation, le technicien vaut null", $ticket->getAssignedTechnician() === null);
+
+$ticket->assignTo($technician);
+check("Le technicien affecte est celui selectionne", $ticket->getAssignedTechnician() === $technician);
+
+$comment1 = new Comment(1, $technician, "Je regarde le probleme.", $ticket);
+$comment2 = new Comment(2, $user, "Merci !", $ticket);
+$ticket->addComment($comment1);
+$ticket->addComment($comment2);
+
+check("Le ticket contient 2 commentaires", count($ticket->getComments()) === 2);
+
+$comments = $ticket->getComments();
+check("Le 1er commentaire est celui ajoute en premier", $comments[0] === $comment1);
+check("Le 2e commentaire est celui ajoute en second", $comments[1] === $comment2);

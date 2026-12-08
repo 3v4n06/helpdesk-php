@@ -1,12 +1,16 @@
 <?php
 
-require_once __DIR__ . '/../src/Ticket.php';
+require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../src/Entity/Comment.php';
+
+$user = new User(1, "Evan Pulice", "evan@example.com");
 
 
 echo "=== Activite 2 ===";
 
-$ticket1 = new Ticket(1, "Ordinateur ne demarre plus", "haute", "ouvert");
-$ticket2 = new Ticket(2, "Impossible d'acceder a la messagerie", "normale", "ouvert");
+$ticket1 = new Ticket(1, "Ordinateur ne demarre plus", "Le PC du poste 12 ne s'allume plus.", "haute", "ouvert", $user);
+$ticket2 = new Ticket(2, "Impossible d'acceder a la messagerie", "Impossible de se connecter à la messagerie.", "normale", "ouvert", $user);
 
 echo $ticket1->getTitle();
 echo $ticket2->getTitle();
@@ -20,7 +24,7 @@ echo $ticket2->getTitle();
 
 echo "=== Activite 3 ===";
 
-$t3 = new Ticket(3, "Probleme imprimante", "normale", "ouvert");
+$t3 = new Ticket(3, "Probleme imprimante", "L'imprimante ne fonctionne plus.", "normale", "ouvert", $user);
 
 echo "--- Avant ---";
 $t3->display();
@@ -46,3 +50,4 @@ echo $t3->getPriority();
 
 $t3->changeStatus("en_cours");                  
 echo $t3->getStatus();
+

@@ -1,0 +1,26 @@
+<?php
+
+require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../src/Entity/Comment.php';
+
+
+$user = new User(1, "Alice Martin", "alice@example.com");
+
+$technician = new User(2, "Karim Dupont", "karim@example.com");
+
+$ticket = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir au demarrage.", "haute", "ouvert", $user);
+
+echo "===== Ticket a sa creation =====";
+$ticket->display();
+
+$ticket->assignTo($technician);
+
+$comment1 = new Comment(1, $technician, "Avez-vous essaye de debrancher le cable d'alimentation ?", $ticket);
+$comment2 = new Comment(2, $user, "Oui, l'ecran reste noir.", $ticket);
+
+$ticket->addComment($comment1);
+$ticket->addComment($comment2);
+
+echo "===== Ticket apres affectation et commentaires =====";
+$ticket->display();

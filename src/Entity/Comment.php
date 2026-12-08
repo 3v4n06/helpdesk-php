@@ -1,6 +1,6 @@
 <?php
 
-class Comment
+class Comment implements NotifiableInterface
 {
     private int $id;
     private User $author;
@@ -28,5 +28,10 @@ class Comment
     public function getContent(): string
     {
         return $this->content;
+    }
+    
+    public function getNotificationMessage(): string
+    {
+        return "Un nouveau commentaire a ete ajoute au ticket #" . $this->ticket->getId() . ".";
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/src/Contract/NotifiableInterface.php';
 require_once __DIR__ . '/src/Entity/User.php';
 require_once __DIR__ . '/src/Entity/Client.php';
 require_once __DIR__ . '/src/Entity/Technician.php';

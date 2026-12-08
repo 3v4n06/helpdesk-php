@@ -1,10 +1,12 @@
 <?php
 
 require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
+require_once __DIR__ . '/../src/Entity/Technician.php';
 require_once __DIR__ . '/../src/Entity/Ticket.php';
 require_once __DIR__ . '/../src/Entity/Comment.php';
 
-$user = new User(1, "Evan Pulice", "evan@example.com");
+$user = new Client(1, "Evan Pulice", "evan@example.com");
 
 
 echo "=== Activite 2 ===";

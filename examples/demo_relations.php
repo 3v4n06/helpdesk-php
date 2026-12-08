@@ -1,13 +1,15 @@
 <?php
 
 require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
+require_once __DIR__ . '/../src/Entity/Technician.php';
 require_once __DIR__ . '/../src/Entity/Ticket.php';
 require_once __DIR__ . '/../src/Entity/Comment.php';
 
 
-$user = new User(1, "Alice Martin", "alice@example.com");
+$user = new Client(1, "Evan Pulice", "evan@example.com");
+$technician = new Technician(2, "Kevin Durant", "kevin@example.com", "Materiel informatique");
 
-$technician = new User(2, "Karim Dupont", "karim@example.com");
 
 $ticket = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir au demarrage.", "haute", "ouvert", $user);
 

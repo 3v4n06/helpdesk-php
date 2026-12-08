@@ -1,0 +1,22 @@
+<?php
+
+require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
+require_once __DIR__ . '/../src/Entity/Technician.php';
+
+$client = new Client(1, "Alice Martin", "alice@example.com");
+$technician = new Technician(2, "Karim Dupont", "karim@example.com", "Reseau");
+
+echo "--- Client ---";
+echo "Id : " . $client->getId();
+echo "Nom : " . $client->getName();
+echo "Email : " . $client->getEmail();
+echo "Nom affiche : " . $client->getDisplayName();
+echo "Role : " . $client->getRole();
+echo "--- Technicien ---";
+echo "Id : " . $technician->getId();
+echo "Nom : " . $technician->getName();
+echo "Email : " . $technician->getEmail();
+echo "Nom affiche : " . $technician->getDisplayName();
+echo "Role : " . $technician->getRole();
+echo "Specialite : " . $technician->getSpeciality();

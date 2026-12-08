@@ -9,7 +9,7 @@ class Ticket
     private string $description;
 
     private User $creator;
-    private ?User $assignedTechnician = null;   
+    private ?Technician $assignedTechnician = null;   
     private array $comments = [];               
 
     public function __construct(
@@ -53,12 +53,12 @@ class Ticket
         return $this->creator;
     }
 
-    public function assignTo(User $technician): void
+    public function assignTo(Technician $technician): void
     {
         $this->assignedTechnician = $technician;
     }
 
-    public function getAssignedTechnician(): ?User
+    public function getAssignedTechnician(): ?Technician
     {
         return $this->assignedTechnician;
     }

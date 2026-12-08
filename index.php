@@ -1,10 +1,12 @@
 <?php
 
 require_once __DIR__ . '/src/Entity/User.php';
+require_once __DIR__ . '/src/Entity/Client.php';
+require_once __DIR__ . '/src/Entity/Technician.php';
 require_once __DIR__ . '/src/Entity/Ticket.php';
 require_once __DIR__ . '/src/Entity/Comment.php';
 
-$user = new User(1, "Evan Pulice", "evan@example.com");
+$user = new Client(1, "Evan Pulice", "evan@example.com");
 
 $ticket1 = new Ticket(1, "Ordinateur ne demarre plus", "Le PC du poste 12 ne s'allume plus.", "haute", "ouvert", $user);
 $ticket2 = new Ticket(2, "Probleme de connexion Wi-Fi", "Le Wi-Fi est instable.", "normale", "ouvert", $user);

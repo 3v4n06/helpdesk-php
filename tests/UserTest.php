@@ -1,8 +1,12 @@
 <?php
 
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
+require_once __DIR__ . '/../src/Entities/User.php';
+require_once __DIR__ . '/../src/Entities/Client.php';
+require_once __DIR__ . '/../src/Entities/Technician.php';
+
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
 
 function check(string $label, bool $result): void
 {

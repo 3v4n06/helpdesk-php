@@ -1,5 +1,9 @@
 <?php
 
+namespace App\Entities;
+
+use InvalidArgumentException;
+
 class Ticket implements NotifiableInterface
 {
     private int $id;

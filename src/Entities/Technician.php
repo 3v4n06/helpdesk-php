@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Entities;
+
 class Technician extends User
 {
     private string $speciality;

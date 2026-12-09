@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Entities;
+
 class Comment implements NotifiableInterface
 {
     private int $id;

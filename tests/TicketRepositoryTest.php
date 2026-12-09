@@ -47,7 +47,8 @@ check("findById(99) retourne null", $repository->findById(99) === null);
 check("delete(2) retourne true", $repository->delete(2) === true);
 
 
-check("Le ticket 2 n'apparait plus dans la liste", count($repository->findAll()) === 2 && $repository->findById(2) === null);
+check("Le ticket 2 n'est plus retrouve", $repository->findById(2) === null);
+check("La liste ne contient plus que 2 tickets", count($repository->findAll()) === 2);
 
 
 check("delete(99) retourne false", $repository->delete(99) === false);

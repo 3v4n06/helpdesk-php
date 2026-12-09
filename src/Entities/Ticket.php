@@ -6,7 +6,7 @@ use InvalidArgumentException;
 
 class Ticket implements NotifiableInterface
 {
-    private int $id;
+    private ?int $id;
     private string $title;
     private string $priority;
     private string $status;
@@ -17,7 +17,7 @@ class Ticket implements NotifiableInterface
     private array $comments = [];               
 
     public function __construct(
-        int $id,
+        ?int $id,
         string $title,
         string $description,
         string $priority,
@@ -32,9 +32,14 @@ class Ticket implements NotifiableInterface
         $this->creator = $creator;
     }
 
-    public function getId(): int
+    public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function setId(int $id): void
+    {
+        $this->id = $id;
     }
 
     public function getTitle(): string

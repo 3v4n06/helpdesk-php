@@ -7,9 +7,14 @@ use App\Entities\Ticket;
 class InMemoryTicketRepository implements TicketRepositoryInterface
 {
     private array $tickets = [];
+    private int $nextId = 1;
 
     public function save(Ticket $ticket): Ticket
     {
+        if ($ticket->getId() === null) {
+            $ticket->setId($this->nextId);
+            $this->nextId = $this->nextId + 1;
+        }
         $this->tickets[$ticket->getId()] = $ticket;
 
         return $ticket;

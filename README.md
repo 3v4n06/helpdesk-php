@@ -1,78 +1,78 @@
-# Helpdesk PHP - Jour 2
+# Helpdesk PHP - Jour 3
 
-Application de gestion de tickets, développée en PHP orienté objet.
-
-Les collaborateurs signalent un problème informatique en créant un ticket. Les techniciens prennent en charge ces demandes et échangent avec les utilisateurs grâce à des commentaires.
-
-Aucune base de données ni interface web n'est nécessaire : les objets sont manipulés en mémoire et les scripts s'exécutent dans le terminal.
+Application interne de gestion des incidents informatiques (tickets), développée en PHP orienté objet.
+Le Jour 3 réorganise le projet en une **architecture en couches** : entités, repositories, services et contrôleurs, chacun ayant une responsabilité claire.
 
 ## Prérequis
 
 - PHP 8.4 en ligne de commande (version utilisée : 8.4.28)
+- Composer (pour l'autoloading des classes)
 - Git
 
-## Organisation
+Aucune base de données n'est nécessaire : les tickets sont stockés temporairement en mémoire.
+
+## Structure des dossiers
 
 ```
 src/
-  Contract/NotifiableInterface.php  interface des objets notifiables
-  Entity/User.php                   classe abstraite User
-  Entity/Client.php                 Client (hérite de User)
-  Entity/Technician.php             Technician (hérite de User)
-  Entity/Ticket.php                 Ticket
-  Entity/Comment.php                Comment
-examples/
-  demo_relations.php                Jour 2 – activité 1 : relations entre objets
-  demo_inheritance.php              Jour 2 – activité 2 : héritage
-  demo_polymorphism.php             Jour 2 – activité 3 : interface et polymorphisme
-tests/
-  TicketTest.php                    tests des relations du ticket
-  UserTest.php                      tests de l'héritage
-  NotificationTest.php              tests de l'interface et du polymorphisme
-  test-ticket.php                   tests du Jour 1
-docs/
-  modelisation.md                   modélisation métier du Jour 1
-  bilan-j1.md                       questions de recul du Jour 1
-  relations-objets.md               relations entre les objets (Jour 2)
-index.php                           scénario de démonstration du Jour 1
+  Entities/       objets métier : User, Client, Technician, Ticket, Comment, NotifiableInterface
+  Repositories/   accès aux données : TicketRepositoryInterface, InMemoryTicketRepository
+  Services/       règles métier : TicketService
+  Controllers/    coordination des demandes : TicketController
+public/
+  index.php       point d'entrée : scénario complet du Jour 3
+examples/         scripts de démonstration (Jour 2 et Jour 3)
+tests/            scripts de test
+docs/             documentation des jours précédents
+composer.json     configuration de l'autoloading PSR-4 (App\ → src/)
 ```
 
-## Lancer les scripts
+Toutes les classes de `src/` utilisent un namespace qui correspond à leur dossier (convention PSR-4), par exemple `App\Services\TicketService` dans `src/Services/TicketService.php`.
+
+## Installation
 
 ```bash
-# Démonstrations
-php examples/demo_relations.php
-php examples/demo_inheritance.php
-php examples/demo_polymorphism.php
-php index.php
-git add src examples tests index.php
-
-# Tests
-php tests/TicketTest.php
-php tests/UserTest.php
-php tests/NotificationTest.php
-php tests/test-ticket.php
+composer dump-autoload
 ```
 
-Les tests affichent `[OK]` ou `[ERREUR]` devant chaque vérification. Ils utilisent des conditions explicites plutôt que `assert()`, car les assertions peuvent être désactivées selon la configuration de PHP.
+Cette commande génère le dossier `vendor/` et le fichier `vendor/autoload.php`, qui charge automatiquement les classes. Le dossier `vendor/` n'est pas versionné (voir `.gitignore`).
+
+## Lancement
+
+```bash
+php public/index.php
+```
+
+Le scénario crée un utilisateur et deux tickets, affiche la liste, consulte le premier ticket, le ferme, affiche à nouveau la liste, puis vérifie qu'une seconde fermeture est refusée.
 
 ## Fonctionnalités
 
-- **Relations entre objets** : un ticket connaît son créateur (`getCreator()`), peut être affecté à un technicien (`assignTo()`, `getAssignedTechnician()`, `unassign()`) et contient une collection de commentaires (`addComment()`, `getComments()`). Un commentaire a un auteur et appartient à un ticket.
-- **Héritage** : `User` est une classe abstraite qui regroupe l'id, le nom et l'e-mail (`getId()`, `getName()`, `getEmail()`, `getDisplayName()`). `Client` et `Technician` héritent de `User` et redéfinissent `getRole()`. Le technicien a en plus une spécialité (`getSpeciality()`).
-- **Interface et polymorphisme** : `Ticket` et `Comment` implémentent `NotifiableInterface` et fournissent chacun un message avec `getNotificationMessage()`. La fonction `displayNotification()` affiche le message de n'importe quel objet notifiable, sans connaître sa classe.
+- **Repository en mémoire** (`InMemoryTicketRepository`) : enregistrer (`save`), retrouver (`findById`), lister (`findAll`) et supprimer (`delete`) des tickets. Il respecte le contrat `TicketRepositoryInterface`. Il attribue un identifiant aux tickets créés par le service.
+- **Service métier** (`TicketService`) : créer, consulter, lister, fermer et supprimer un ticket, en appliquant les règles métier :
+  - le titre et la description sont obligatoires ;
+  - un nouveau ticket a le statut `ouvert` et est associé à un demandeur ;
+  - un ticket inexistant provoque une erreur explicite ;
+  - un ticket déjà fermé ne peut pas être fermé à nouveau ;
+  - la suppression d'un ticket inexistant est signalée.
+- **Contrôleur** (`TicketController`) : `index()`, `show()`, `create()` et `close()`. Il délègue tout au service et renvoie un tableau `["success" => ..., "ticket" => ...]` ou `["success" => false, "error" => ...]` en cas d'erreur métier.
 
-## Choix de conception
+Le contrôleur coordonne, le service décide, et le repository accède aux données.
 
-- **Adaptations du Jour 1** : la classe `Ticket` a été déplacée de `src/` vers `src/Entity/`. Elle a reçu la propriété `description`, et son constructeur demande maintenant le créateur du ticket. Les scripts du Jour 1 (`index.php`, `tests/test-ticket.php`) ont été adaptés en conséquence.
-- **`User` est abstraite** : l'application ne crée jamais d'utilisateur générique, seulement des clients ou des techniciens. Ses propriétés sont `protected` pour rester accessibles aux classes enfants.
-- **Un seul champ pour le nom** (`name`), comme dans l'exemple du TP2.
-- **Le technicien affecté peut valoir `null`** (`?Technician`), car un ticket qui vient d'être créé n'a pas encore de technicien.
-- **Le créateur reste de type `User`** : un ticket peut être créé par n'importe quel type d'utilisateur.
-- **`Ticket` n'hérite pas de `User`** : un ticket *possède* un créateur, il n'*est* pas un utilisateur. Les relations sont détaillées dans `docs/relations-objets.md`.
-- **Chargement des classes** : chaque script charge les fichiers avec `require_once`, dans l'ordre nécessaire (l'interface et la classe parente avant les classes qui les utilisent).
+## Tests réalisés
 
-## Difficultés rencontrées
+```bash
+php tests/TicketRepositoryTest.php   # activité 2 : repository
+php tests/TicketServiceTest.php      # activité 3 : règles métier
+php tests/TicketControllerTest.php   # activité 4 : contrôleur
+```
 
-- Rendre `User` abstraite a obligé à remplacer tous les `new User(...)` par `new Client(...)` ou `new Technician(...)`.
-- L'ordre des `require_once` compte. Une classe enfant ou une classe qui implémente une interface doit être chargée après son parent ou son interface.
+Les tests affichent `[OK]` ou `[ERREUR]` devant chaque vérification. Les tests des jours précédents (`TicketTest.php`, `UserTest.php`, `NotificationTest.php`, `test-ticket.php`) fonctionnent toujours.
+
+Des scripts de démonstration sont aussi disponibles : `examples/demo_repository.php`, `examples/demo_service.php` et `examples/demo_controller.php`.
+
+## Limites connues
+
+- Les données sont perdues à la fin de chaque exécution, car elles sont stockées en mémoire.
+- Les exceptions personnalisées (dossier `src/Exceptions/`, `TicketNotFoundException`) font partie de la partie complémentaire et ne sont pas encore réalisées.
+- Les scripts du Jour 2 dans `examples/` et `tests/` chargent encore leurs classes avec `require_once`.
+- Il n'y a pas encore d'interface web : le projet s'utilise dans le terminal.

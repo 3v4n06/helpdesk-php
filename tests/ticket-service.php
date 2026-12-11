@@ -10,13 +10,13 @@ use App\Services\TicketService;
 function check(string $label, bool $result): void
 {
     if ($result) {
-        echo "[OK]     " . $label;
+        echo "[OK]     " . $label . PHP_EOL;
     } else {
-        echo "[ERREUR] " . $label;
+        echo "[ERREUR] " . $label . PHP_EOL;
     }
 }
 
-echo "=== Tests du service et du controleur (UC-04.4) ===";
+echo "=== Tests du service et du controleur (UC-04.4) ===" . PHP_EOL;
 
 $repository = new TicketRepository();
 $service = new TicketService($repository, new UserRepository());
@@ -24,6 +24,7 @@ $controller = new TicketController($service);
 
 
 $userId = 1;
+$technician = ['id' => 3, 'role' => 'technician'];
 
 
 $result = $controller->create("Ecran noir", "Le poste reste sur un ecran noir.", "high", $userId);
@@ -51,15 +52,15 @@ $result = $controller->create("Titre", "Description suffisante.", "normal", 9999
 check("Un auteur inexistant est refuse (" . ($result['error'] ?? '') . ")", $result['success'] === false);
 
 
-$result = $controller->changeStatus((int) $ticket['id'], "in_progress");
+$result = $controller->changeStatus((int) $ticket['id'], "in_progress", $technician);
 check("Le statut peut etre modifie", $result['success'] === true);
 check("Le nouveau statut est enregistre", $repository->findById((int) $ticket['id'])['status'] === 'in_progress');
 
-$result = $controller->changeStatus((int) $ticket['id'], "inconnu");
+$result = $controller->changeStatus((int) $ticket['id'], "inconnu", $technician);
 check("Un statut inconnu est refuse (" . ($result['error'] ?? '') . ")", $result['success'] === false);
 
 
-$result = $controller->show(999999);
+$result = $controller->show(999999, $technician);
 check("Un ticket inexistant est signale (" . ($result['error'] ?? '') . ")", $result['success'] === false);
 
 

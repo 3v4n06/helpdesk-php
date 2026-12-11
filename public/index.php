@@ -2,15 +2,23 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../includes/require_login.php';
+require_once __DIR__ . '/../includes/csrf.php';
 
 use App\Controllers\TicketController;
 use App\Repositories\TicketRepository;
 use App\Repositories\UserRepository;
 use App\Services\TicketService;
 
+
+if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Methode non autorisee.');
+}
+
 $controller = new TicketController(
     new TicketService(new TicketRepository(), new UserRepository())
 );
+
 
 $user = $_SESSION['user'];
 $userId = (int) $user['id'];
@@ -18,21 +26,26 @@ $userId = (int) $user['id'];
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $result = $controller->create(
-        $_POST['title'] ?? '',
-        $_POST['description'] ?? '',
-        $_POST['priority'] ?? '',
-        $userId
-    );
+    checkCsrf();
 
-    if ($result['success']) {
-        header('Location: /index.php?created=1');
-        exit;
+    $title = $_POST['title'] ?? '';
+    $description = $_POST['description'] ?? '';
+    $priority = $_POST['priority'] ?? '';
+
+    if (!is_string($title) || !is_string($description) || !is_string($priority)) {
+        $error = 'Donnees du formulaire invalides.';
+    } else {
+        $result = $controller->create($title, $description, $priority, $userId);
+
+        if ($result['success']) {
+            header('Location: /index.php?created=1');
+            exit;
+        }
+
+        $error = $result['error'];
     }
-
-    $error = $result['error'];
 }
 
-$tickets = $controller->index();
+$tickets = $controller->index($user);
 
 require __DIR__ . '/../templates/tickets/index.php';

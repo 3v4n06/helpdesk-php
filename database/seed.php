@@ -40,7 +40,7 @@ foreach ($users as $user) {
         'role' => $user[3]
     ]);
 
-    echo 'Utilisateur cree : ' . $user[2] . ' (' . $user[3] . ')';
+    echo 'Utilisateur cree : ' . $user[2] . ' (' . $user[3] . ')' . PHP_EOL;
 }
 
 $count = (int) $pdo->query("SELECT COUNT(*) FROM tickets")->fetchColumn();
@@ -68,8 +68,8 @@ if ($count === 0) {
             'user_id' => $owner['id']
         ]);
 
-        echo 'Ticket cree : ' . $ticket[0];
+        echo 'Ticket cree : ' . $ticket[0] . PHP_EOL;
     }
 }
 
-echo 'Mot de passe des comptes de test : ' . $password;
+echo 'Mot de passe des comptes de test : ' . $password . PHP_EOL;

@@ -8,7 +8,7 @@
 <body>
 <div class="container py-4">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Tickets</h1>
         <div>
             <?= htmlspecialchars($user['firstname'] . ' ' . $user['lastname'], ENT_QUOTES, 'UTF-8') ?>
@@ -42,7 +42,9 @@
             <tr>
                 <td><?= (int) $ticket['id'] ?></td>
                 <td>
-                    <?= htmlspecialchars($ticket['title'], ENT_QUOTES, 'UTF-8') ?>
+                    <a href="/ticket.php?id=<?= (int) $ticket['id'] ?>">
+                        <?= htmlspecialchars($ticket['title'], ENT_QUOTES, 'UTF-8') ?>
+                    </a>
                 </td>
                 <td>
                     <?= htmlspecialchars($ticket['status'], ENT_QUOTES, 'UTF-8') ?>
@@ -61,6 +63,11 @@
     <h2 class="mt-5 mb-3">Nouveau ticket</h2>
 
     <form method="POST" action="/index.php">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>"
+        >
         <div class="mb-3">
             <label class="form-label">Titre</label>
             <input

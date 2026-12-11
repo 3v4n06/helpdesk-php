@@ -15,15 +15,15 @@ class TicketController
     ) {
     }
 
-    public function index(): array
+    public function index(array $user): array
     {
-        return $this->ticketService->getAllTickets();
+        return $this->ticketService->getTicketsForUser($user);
     }
 
-    public function show(int $id): array
+    public function show(int $id, array $user): array
     {
         try {
-            $ticket = $this->ticketService->getTicket($id);
+            $ticket = $this->ticketService->getTicketForUser($id, $user);
 
             return ["success" => true, "ticket" => $ticket];
         } catch (PDOException $exception) {
@@ -52,10 +52,10 @@ class TicketController
         }
     }
 
-    public function changeStatus(int $id, string $status): array
+    public function changeStatus(int $id, string $status, array $user): array
     {
         try {
-            $this->ticketService->changeStatus($id, $status);
+            $this->ticketService->changeStatus($id, $status, $user);
 
             return ["success" => true];
         } catch (PDOException $exception) {

@@ -25,7 +25,7 @@ class TicketService
             throw new InvalidArgumentException("La description du ticket est obligatoire.");
         }
 
-        $ticket = new Ticket(null, $title, $description, "normale", "ouvert", $requester);
+        $ticket = new Ticket(null, $title, $description, "normale", "ouvert", $requester->getId());
 
         return $this->repository->save($ticket);
     }

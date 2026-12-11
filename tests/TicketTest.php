@@ -25,9 +25,9 @@ echo "=== Tests des relations du ticket (activite 1) ===";
 
 $user = new Client(1, "Evan Pulice", "evan@example.com");
 $technician = new Technician(2, "Stephen Curry", "stephen@example.com", "IT Support");
-$ticket = new Ticket(1, "Wi-Fi coupe", "Le Wi-Fi se coupe souvent.", "normale", "ouvert", $user);
+$ticket = new Ticket(1, "Wi-Fi coupe", "Le Wi-Fi se coupe souvent.", "normal", "open", $user->getId());
 
-check("Le createur est l'utilisateur attendu", $ticket->getCreator() === $user);
+check("Le createur est l'utilisateur attendu", $ticket->getUserId() === $user->getId());
 
 check("Sans affectation, le technicien vaut null", $ticket->getAssignedTechnician() === null);
 

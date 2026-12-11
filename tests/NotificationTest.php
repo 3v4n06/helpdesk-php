@@ -29,7 +29,7 @@ function displayNotification(NotifiableInterface $item): void
 echo "=== Tests de l'interface et du polymorphisme (activite 3) ===";
 
 $user = new Client(1, "Evan Pulice", "evan@example.com");
-$ticket = new Ticket(12, "Connexion impossible", "Mot de passe refuse.", "normale", "ouvert", $user);
+$ticket = new Ticket(12, "Connexion impossible", "Mot de passe refuse.", "normal", "open", $user->getId());
 $comment = new Comment(1, $user, "Toujours bloque.", $ticket);
 
 check("Ticket implemente NotifiableInterface", $ticket instanceof NotifiableInterface);

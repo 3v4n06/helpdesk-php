@@ -17,7 +17,7 @@ $user = new Client(1, "Evan Pulice", "evan@example.com");
 $technician = new Technician(2, "Kevin Durant", "kevin@example.com", "Materiel informatique");
 
 
-$ticket = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir au demarrage.", "haute", "ouvert", $user);
+$ticket = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir au demarrage.", "high", "open", $user->getId());
 
 echo "===== Ticket a sa creation =====";
 $ticket->display();

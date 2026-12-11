@@ -27,15 +27,15 @@ $user = new Client(1, "Evan Pulice", "evan@example.com");
 $repository = new InMemoryTicketRepository();
 
 
-$ticket1 = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir.", "haute", "ouvert", $user);
+$ticket1 = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir.", "high", "open", $user->getId());
 $repository->save($ticket1);
 
 
 check("Le premier ticket est present", $repository->findById(1) === $ticket1);
 
 
-$repository->save(new Ticket(2, "Probleme de connexion reseau", "Pas d'acces internet.", "normale", "ouvert", $user));
-$repository->save(new Ticket(3, "Installation d'un logiciel", "Installer la suite bureautique.", "basse", "en_cours", $user));
+$repository->save(new Ticket(2, "Probleme de connexion reseau", "Pas d'acces internet.", "normal", "open", $user->getId()));
+$repository->save(new Ticket(3, "Installation d'un logiciel", "Installer la suite bureautique.", "low", "in_progress", $user->getId()));
 
 
 check("findAll() retourne 3 tickets", count($repository->findAll()) === 3);

@@ -15,9 +15,9 @@ use App\Repositories\InMemoryTicketRepository;
 $user = new Client(1, "Evan Pulice", "evan@example.com");
 $repository = new InMemoryTicketRepository();
 
-$repository->save(new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir.", "haute", "ouvert", $user));
-$repository->save(new Ticket(2, "Probleme de connexion reseau", "Pas d'acces internet.", "normale", "ouvert", $user));
-$repository->save(new Ticket(3, "Installation d'un logiciel", "Installer la suite bureautique.", "basse", "en_cours", $user));
+$repository->save(new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir.", "high", "open", $user->getId()));
+$repository->save(new Ticket(2, "Probleme de connexion reseau", "Pas d'acces internet.", "normal", "open", $user->getId()));
+$repository->save(new Ticket(3, "Installation d'un logiciel", "Installer la suite bureautique.", "low", "in_progress", $user->getId()));
 
 
 foreach ($repository->findAll() as $ticket) {

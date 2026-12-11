@@ -12,7 +12,7 @@ class Ticket implements NotifiableInterface
     private string $status;
     private string $description;
 
-    private User $creator;
+    private int $userId;
     private ?Technician $assignedTechnician = null;   
     private array $comments = [];               
 
@@ -22,14 +22,14 @@ class Ticket implements NotifiableInterface
         string $description,
         string $priority,
         string $status,
-        User $creator
+        int $userId
     ) {
         $this->id = $id;
         $this->changeTitle($title);
         $this->description = $description;
         $this->changePriority($priority);
         $this->changeStatus($status);
-        $this->creator = $creator;
+        $this->userId = $userId;
     }
 
     public function getId(): ?int
@@ -57,9 +57,14 @@ class Ticket implements NotifiableInterface
         return $this->status;
     }
 
-    public function getCreator(): User
+    public function getDescription(): string
     {
-        return $this->creator;
+        return $this->description;
+    }
+
+    public function getUserId(): int
+    {
+        return $this->userId;
     }
 
     public function assignTo(Technician $technician): void
@@ -96,7 +101,7 @@ class Ticket implements NotifiableInterface
             echo "Description : " . $this->description;
             echo "Priorite : " . $this->priority;
             echo "Etat : " . $this->status;
-            echo "Createur : " . $this->creator->getName();
+            echo "Createur : utilisateur #" . $this->userId;
 
             if ($this->assignedTechnician === null) {
                 echo "Technicien : aucun";
@@ -122,7 +127,7 @@ class Ticket implements NotifiableInterface
 
     public function changePriority(string $priority): void
     {
-        $allowedPriorities = ['basse', 'normale', 'haute', 'critique'];
+        $allowedPriorities = ['low', 'normal', 'high', 'urgent'];
 
         if (!in_array($priority, $allowedPriorities, true)) {
             throw new InvalidArgumentException('Priorite invalide.');
@@ -133,7 +138,7 @@ class Ticket implements NotifiableInterface
 
     public function changeStatus(string $status): void
     {
-        $allowedStatuses = ['ouvert', 'en_cours', 'ferme'];
+        $allowedStatuses = ['open', 'in_progress', 'resolved', 'closed'];
 
         if (!in_array($status, $allowedStatuses, true)) {
             throw new InvalidArgumentException('Etat invalide.');
@@ -144,7 +149,7 @@ class Ticket implements NotifiableInterface
 
     public function close(): void
     {
-        $this->status = "ferme";
+        $this->status = "closed";
     }
 
     public function getNotificationMessage(): string

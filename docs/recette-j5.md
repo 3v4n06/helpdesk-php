@@ -39,10 +39,10 @@ Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud
 
 | ID | Scénario | Comportement observé | Comportement attendu | Couche | Priorité | État |
 |---|---|---|---|---|---|---|
-| ANO-01 | REC-01b | Si MySQL est arrêté, l'exception de connexion n'est pas interceptée : PHP affiche une `Fatal error` avec la pile d'appels et les chemins des fichiers | Une page d'erreur simple, le détail écrit seulement dans les logs | Pages de `public/` (coordination de la requête) | Bloquante | À corriger |
-| ANO-02 | REC-09 | Un champ e-mail envoyé sous forme de tableau provoque une `TypeError` non maîtrisée | Les données reçues sont vérifiées et la connexion est refusée | `public/login.php` (données reçues) | Haute | À corriger |
-| ANO-03 | REC-04c | Un titre de plus de 180 caractères n'est pas validé par l'application : c'est la base qui le refuse | Message de validation clair, comme pour un titre vide | `TicketService` (règle métier) | Moyenne | À corriger |
-| ANO-04 | REC-10 | La démonstration du Jour 3 crée un ticket avec les anciennes valeurs françaises (`normale`, `ouvert`), refusées par l'entité depuis le Jour 4 | La démonstration s'exécute | Script d'exemple (`examples/`) | Basse | À corriger |
+| ANO-01 | REC-01b | Si MySQL est arrêté, l'exception de connexion n'est pas interceptée : PHP renvoie une erreur 500 non maîtrisée (`Fatal error` dans le terminal) | Une page d'erreur simple, le détail écrit seulement dans les logs | Pages de `public/` (coordination de la requête) | Bloquante | Corrigée |
+| ANO-02 | REC-09 | Un champ e-mail envoyé sous forme de tableau provoque une `TypeError` non maîtrisée | Les données reçues sont vérifiées et la connexion est refusée | `public/login.php` (données reçues) | Haute | Corrigée |
+| ANO-03 | REC-04c | Un titre de plus de 180 caractères n'est pas validé par l'application : le ticket est créé et MySQL coupe le titre sans prévenir | Message de validation clair, aucun ticket créé | `TicketService` (règle métier) | Haute | Corrigée |
+| ANO-04 | REC-10 | La démonstration du Jour 3 crée un ticket avec les anciennes valeurs françaises (`normale`, `ouvert`), refusées par l'entité depuis le Jour 4 | La démonstration s'exécute | Script d'exemple (`examples/`) | Basse | Corrigée |
 
 ### Reproduire les anomalies
 

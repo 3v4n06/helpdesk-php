@@ -31,7 +31,7 @@ Statuts possibles : **PASS** (conforme), **FAIL** (non conforme), **BLOCKED** (i
 | REC-07b | Changement de statut refusé | Connecté avec Evan, ouvrir un de ses tickets | Pas de modification possible | Le formulaire de statut n'est pas affiché ; une requête forcée est refusée par le service | PASS | `php tests/security.php` |
 | REC-08 | Accès non autorisé | Déconnecté, ouvrir `/index.php` ; connecté avec Evan, ouvrir `/ticket.php?id=3` (ticket de Steph) | Page protégée inaccessible | Redirection vers `/login.php` ; « Vous n'avez pas acces a ce ticket. » | PASS | `captures/rec-08.png` |
 | REC-09 | Connexion avec des données inattendues | Sur la page de connexion, F12, remplacer `name="email"` par `name="email[]"`, puis envoyer le formulaire | Connexion refusée avec un message | Avant correction : erreur HTTP 500, `Fatal error: Uncaught TypeError` dans le terminal. Après correction : « E-mail ou mot de passe incorrect. » | PASS (après ANO-02) | `captures/rec-09.png` |
-| REC-10 | Scripts d'exemple des jours précédents | Lancer chaque fichier de `examples/` avec `php` | Chaque démonstration s'exécute sans erreur | `examples/demo_polymorphism.php` s'arrête sur `Fatal error: Uncaught InvalidArgumentException: Priorite invalide.` | FAIL | ANO-04 |
+| REC-10 | Scripts d'exemple des jours précédents | Lancer chaque fichier de `examples/` avec `php` | Chaque démonstration s'exécute sans erreur | Avant correction : `examples/demo_polymorphism.php` s'arrête sur `Fatal error: Uncaught InvalidArgumentException: Priorite invalide.`. Après correction : toutes les démonstrations s'exécutent | PASS (après ANO-04) | Sortie du terminal |
 
 Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud.php`, `php tests/ticket-service.php`, `php tests/authentication.php`, `php tests/security.php`. Tous les tests affichent `[OK]`.
 
@@ -71,6 +71,12 @@ Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud
 - **Correction** : `TicketService::createTicket()` refuse un titre de plus de 180 caractères (taille de la colonne `title`) avec le message « Le titre ne doit pas depasser 180 caracteres. ». La vérification utilise `strlen()`, comme pour la description.
 - **Scénario rejoué** : REC-04c affiche le message de validation et aucun ticket n'est créé. Un test a été ajouté dans `tests/ticket-service.php`.
 - **Non-régression** : création avec un titre normal (REC-03) : PASS ; titre vide (REC-04) : PASS ; `php tests/ticket-service.php` : tous les tests `[OK]`.
+
+### ANO-04 : démonstration du Jour 3 non mise à jour
+
+- **Correction** : dans `examples/demo_polymorphism.php`, les valeurs `"normale"` et `"ouvert"` sont remplacées par `"normal"` et `"open"`, les valeurs utilisées depuis le Jour 4.
+- **Scénario rejoué** : REC-10, `php examples/demo_polymorphism.php` s'exécute sans erreur.
+- **Non-régression** : les autres fichiers de `examples/` et les tests des jours précédents s'exécutent sans erreur.
 
 ## Limites connues
 

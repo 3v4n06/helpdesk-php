@@ -14,23 +14,31 @@ if (isset($_SESSION['user'])) {
     exit;
 }
 
-$controller = new AuthController(new AuthService(new UserRepository()));
+try {
+    $controller = new AuthController(new AuthService(new UserRepository()));
 
-$error = null;
+    $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $success = $controller->login(
-        $_POST['email'] ?? '',
-        $_POST['password'] ?? ''
-    );
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $success = $controller->login(
+            $_POST['email'] ?? '',
+            $_POST['password'] ?? ''
+        );
 
-    if ($success) {
-        header('Location: /index.php');
-        exit;
+        if ($success) {
+            header('Location: /index.php');
+            exit;
+        }
+
+
+        $error = 'E-mail ou mot de passe incorrect.';
     }
 
+    require __DIR__ . '/../templates/auth/login.php';
+} catch (Throwable $exception) {
+    // Le detail technique va dans les logs, l'utilisateur voit une page d'erreur simple
+    error_log((string) $exception);
 
-    $error = 'E-mail ou mot de passe incorrect.';
+    http_response_code(500);
+    require __DIR__ . '/../templates/errors/500.php';
 }
-
-require __DIR__ . '/../templates/auth/login.php';

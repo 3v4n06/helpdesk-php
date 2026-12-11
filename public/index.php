@@ -15,37 +15,44 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'POST
     exit('Methode non autorisee.');
 }
 
-$controller = new TicketController(
-    new TicketService(new TicketRepository(), new UserRepository())
-);
+try {
+    $controller = new TicketController(
+        new TicketService(new TicketRepository(), new UserRepository())
+    );
 
+    $user = $_SESSION['user'];
+    $userId = (int) $user['id'];
 
-$user = $_SESSION['user'];
-$userId = (int) $user['id'];
+    $error = null;
 
-$error = null;
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        checkCsrf();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    checkCsrf();
+        $title = $_POST['title'] ?? '';
+        $description = $_POST['description'] ?? '';
+        $priority = $_POST['priority'] ?? '';
 
-    $title = $_POST['title'] ?? '';
-    $description = $_POST['description'] ?? '';
-    $priority = $_POST['priority'] ?? '';
+        if (!is_string($title) || !is_string($description) || !is_string($priority)) {
+            $error = 'Donnees du formulaire invalides.';
+        } else {
+            $result = $controller->create($title, $description, $priority, $userId);
 
-    if (!is_string($title) || !is_string($description) || !is_string($priority)) {
-        $error = 'Donnees du formulaire invalides.';
-    } else {
-        $result = $controller->create($title, $description, $priority, $userId);
+            if ($result['success']) {
+                header('Location: /index.php?created=1');
+                exit;
+            }
 
-        if ($result['success']) {
-            header('Location: /index.php?created=1');
-            exit;
+            $error = $result['error'];
         }
-
-        $error = $result['error'];
     }
+
+    $tickets = $controller->index($user);
+
+    require __DIR__ . '/../templates/tickets/index.php';
+} catch (Throwable $exception) {
+    // Le detail technique va dans les logs, l'utilisateur voit une page d'erreur simple
+    error_log((string) $exception);
+
+    http_response_code(500);
+    require __DIR__ . '/../templates/errors/500.php';
 }
-
-$tickets = $controller->index($user);
-
-require __DIR__ . '/../templates/tickets/index.php';

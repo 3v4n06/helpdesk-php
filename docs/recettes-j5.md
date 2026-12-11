@@ -19,7 +19,7 @@ Statuts possibles : **PASS** (conforme), **FAIL** (non conforme), **BLOCKED** (i
 | ID | Scénario | Étapes | Résultat attendu | Résultat observé | Statut | Preuve |
 |---|---|---|---|---|---|---|
 | REC-01 | Ouverture de l'application | WAMP démarré, ouvrir `http://localhost:8000` | La page s'affiche sans erreur | Redirection vers la page de connexion, qui s'affiche sans erreur | PASS | `captures/rec-01.png` |
-| REC-01b | Ouverture avec la base arrêtée | Arrêter MySQL dans WAMP, ouvrir `http://localhost:8000/login.php` | Un message compréhensible, sans détail technique | `Fatal error: Uncaught RuntimeException` avec la pile d'appels et les chemins des fichiers du serveur | FAIL | ANO-01 |
+| Avant correction : erreur PHP non interceptée (erreur 500 du navigateur, `Fatal error: Uncaught RuntimeException` dans le terminal). Après correction : page « Service indisponible » (code 500), détail dans les logs uniquement | PASS (après ANO-01) | `captures/rec-01b.png` |
 | REC-02 | Affichage de la liste | Se connecter avec Evan | Les tickets existants sont affichés | Les tickets d'Evan sont affichés (id, titre, statut, priorité, date) | PASS | `captures/rec-02.png` |
 | REC-03 | Création valide | Titre « Clavier defectueux », description « Plusieurs touches ne repondent plus. », priorité Haute | Le ticket est enregistré et identifiable | Message « Le ticket a ete cree. », le ticket apparaît dans la liste et dans la table `tickets` (phpMyAdmin) avec le statut `open` | PASS | ID du ticket : 16 |
 | REC-04 | Création invalide : titre vide | Titre composé d'espaces, description valide | Erreur affichée, aucun ticket créé | Message « Titre vide. », aucun ticket ajouté | PASS | `captures/rec-04.png` |

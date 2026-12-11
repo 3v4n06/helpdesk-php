@@ -24,7 +24,7 @@ Statuts possibles : **PASS** (conforme), **FAIL** (non conforme), **BLOCKED** (i
 | REC-03 | Création valide | Titre « Clavier defectueux », description « Plusieurs touches ne repondent plus. », priorité Haute | Le ticket est enregistré et identifiable | Message « Le ticket a ete cree. », le ticket apparaît dans la liste et dans la table `tickets` (phpMyAdmin) avec le statut `open` | PASS | ID du ticket : 16 |
 | REC-04 | Création invalide : titre vide | Titre composé d'espaces, description valide | Erreur affichée, aucun ticket créé | Message « Titre vide. », aucun ticket ajouté | PASS | `captures/rec-04.png` |
 | REC-04b | Création invalide : description trop courte | Description « Test » | Erreur affichée, aucun ticket créé | Message « La description est trop courte. », aucun ticket ajouté | PASS | `captures/rec-04b.png` |
-| REC-04c | Création invalide : titre de plus de 180 caractères | F12, supprimer `maxlength` du champ Titre, coller 200 caractères (vérifié dans la console : `value.length` = 200) | Message de validation, aucun ticket créé | Message « Le ticket a ete cree. » et ticket enregistré (tickets 17, 18 et 19). En base, le titre est coupé en silence à 180 caractères par MySQL : l'application annonce un succès alors que la donnée enregistrée ne correspond pas à la saisie | FAIL | ANO-03, `captures/rec-04c.png` |
+| REC-04c | Création invalide : titre de plus de 180 caractères | F12, supprimer `maxlength` du champ Titre, coller 200 caractères (vérifié dans la console : `value.length` = 200) | Message de validation, aucun ticket créé | Avant correction : « Le ticket a ete cree. » et ticket enregistré (tickets 17, 18 et 19), titre coupé en silence à 180 caractères par MySQL. Après correction : « Le titre ne doit pas depasser 180 caracteres. », aucun ticket créé | PASS (après ANO-03) | `captures/rec-04c.png` |
 | REC-05 | Détail d'un ticket | Cliquer sur le titre d'un ticket | Les données du ticket sélectionné sont affichées | Titre, description, statut, priorité et dates du bon ticket | PASS | `captures/rec-05.png` |
 | REC-06 | Identifiant inexistant | Ouvrir `/ticket.php?id=999` puis `/ticket.php?id=abc` | Réponse contrôlée | Message « Le ticket #999 est introuvable. » (code 404), aucune erreur PHP. Pour `abc` : « Le ticket #0 est introuvable. » | PASS | `captures/rec-06.png` |
 | REC-07 | Changement de statut | Connecté avec LeBron, ouvrir un ticket, choisir « En cours », Enregistrer | Le statut est modifié et enregistré | Message « Le statut a ete modifie. », statut `in_progress` affiché et présent en base | PASS | `captures/rec-07.png` |
@@ -65,3 +65,14 @@ Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud
 - **Correction** : `public/login.php` vérifie avec `is_string()` que l'e-mail et le mot de passe reçus sont du texte avant d'appeler `AuthController::login()`. Sinon, la connexion est refusée avec le message habituel.
 - **Scénario rejoué** : REC-09 (`email[]`) affiche « E-mail ou mot de passe incorrect. ».
 - **Non-régression** : connexion avec `evan@example.com` : PASS ; mauvais mot de passe refusé : PASS ; `php tests/authentication.php` : tous les tests `[OK]`.
+
+### ANO-03 : longueur du titre non validée
+
+- **Correction** : `TicketService::createTicket()` refuse un titre de plus de 180 caractères (taille de la colonne `title`) avec le message « Le titre ne doit pas depasser 180 caracteres. ». La vérification utilise `strlen()`, comme pour la description.
+- **Scénario rejoué** : REC-04c affiche le message de validation et aucun ticket n'est créé. Un test a été ajouté dans `tests/ticket-service.php`.
+- **Non-régression** : création avec un titre normal (REC-03) : PASS ; titre vide (REC-04) : PASS ; `php tests/ticket-service.php` : tous les tests `[OK]`.
+
+## Limites connues
+
+- `strlen()` compte les octets : une lettre accentuée compte pour 2, donc un titre très accentué peut être refusé un peu avant 180 caractères.
+- Si la base est indisponible, l'utilisateur voit une page d'erreur générale : il n'existe pas de page de maintenance spécifique.

@@ -40,6 +40,8 @@ $result = $controller->create("   ", "Description suffisante.", "normal", $userI
 check("Un titre vide est refuse (" . ($result['error'] ?? '') . ")", $result['success'] === false);
 
 
+$result = $controller->create(str_repeat("a", 181), "Description suffisante.", "normal", $userId);
+check("Un titre de plus de 180 caracteres est refuse (" . ($result['error'] ?? '') . ")", $result['success'] === false);
 $result = $controller->create("Titre", "Court", "normal", $userId);
 check("Une description trop courte est refusee (" . ($result['error'] ?? '') . ")", $result['success'] === false);
 

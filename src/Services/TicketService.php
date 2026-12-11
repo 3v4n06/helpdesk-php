@@ -24,6 +24,12 @@ class TicketService
             );
         }
 
+        if (strlen(trim($ticket->getTitle())) > 180) {
+            throw new InvalidArgumentException(
+                'Le titre ne doit pas depasser 180 caracteres.'
+            );
+        }
+
         if (strlen(trim($ticket->getDescription())) < 10) {
             throw new InvalidArgumentException(
                 'La description est trop courte.'

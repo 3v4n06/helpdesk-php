@@ -1,0 +1,52 @@
+# Recette fonctionnelle - Jour 5
+
+## Environnement de test
+
+| Élément | Valeur |
+|---|---|
+| PHP | 8.4.28 (CLI, extension `pdo_mysql` activée) |
+| Base de données | MySQL via WampServer 3.4.3, base `helpdesk` |
+| Lancement | `php -S localhost:8000 -t public` |
+| Données | jeu de données fictif créé par `php database/seed.php` |
+| Comptes utilisés | `evan@example.com` (user), `lebron@example.com` (technician), mot de passe `MotDePasseTest123!` |
+
+Pages et actions disponibles : connexion (`/login.php`), déconnexion (`/logout.php`), liste et création des tickets (`/index.php`), détail d'un ticket et modification du statut (`/ticket.php?id=...`).
+
+Statuts possibles : **PASS** (conforme), **FAIL** (non conforme), **BLOCKED** (impossible à tester), **N/A** (fonction non développée).
+
+## Scénarios
+
+| ID | Scénario | Étapes | Résultat attendu | Résultat observé | Statut | Preuve |
+|---|---|---|---|---|---|---|
+| REC-01 | Ouverture de l'application | WAMP démarré, ouvrir `http://localhost:8000` | La page s'affiche sans erreur | Redirection vers la page de connexion, qui s'affiche sans erreur | PASS | `captures/rec-01.png` |
+| REC-01b | Ouverture avec la base arrêtée | Arrêter MySQL dans WAMP, ouvrir `http://localhost:8000/login.php` | Un message compréhensible, sans détail technique | `Fatal error: Uncaught RuntimeException` avec la pile d'appels et les chemins des fichiers du serveur | FAIL | ANO-01 |
+| REC-02 | Affichage de la liste | Se connecter avec Evan | Les tickets existants sont affichés | Les tickets d'Evan sont affichés (id, titre, statut, priorité, date) | PASS | `captures/rec-02.png` |
+| REC-03 | Création valide | Titre « Clavier defectueux », description « Plusieurs touches ne repondent plus. », priorité Haute | Le ticket est enregistré et identifiable | Message « Le ticket a ete cree. », le ticket apparaît dans la liste et dans la table `tickets` (phpMyAdmin) avec le statut `open` | PASS | ID du ticket : 16 |
+| REC-04 | Création invalide : titre vide | Titre composé d'espaces, description valide | Erreur affichée, aucun ticket créé | Message « Titre vide. », aucun ticket ajouté | PASS | `captures/rec-04.png` |
+| REC-04b | Création invalide : description trop courte | Description « Test » | Erreur affichée, aucun ticket créé | Message « La description est trop courte. », aucun ticket ajouté | PASS | `captures/rec-04b.png` |
+| REC-04c | Création invalide : titre de plus de 180 caractères | F12, supprimer `maxlength` du champ Titre, coller 200 caractères (vérifié dans la console : `value.length` = 200) | Message de validation, aucun ticket créé | Message « Le ticket a ete cree. » et ticket enregistré (tickets 17, 18 et 19). En base, le titre est coupé en silence à 180 caractères par MySQL : l'application annonce un succès alors que la donnée enregistrée ne correspond pas à la saisie | FAIL | ANO-03, `captures/rec-04c.png` |
+| REC-05 | Détail d'un ticket | Cliquer sur le titre d'un ticket | Les données du ticket sélectionné sont affichées | Titre, description, statut, priorité et dates du bon ticket | PASS | `captures/rec-05.png` |
+| REC-06 | Identifiant inexistant | Ouvrir `/ticket.php?id=999` puis `/ticket.php?id=abc` | Réponse contrôlée | Message « Le ticket #999 est introuvable. » (code 404), aucune erreur PHP. Pour `abc` : « Le ticket #0 est introuvable. » | PASS | `captures/rec-06.png` |
+| REC-07 | Changement de statut | Connecté avec LeBron, ouvrir un ticket, choisir « En cours », Enregistrer | Le statut est modifié et enregistré | Message « Le statut a ete modifie. », statut `in_progress` affiché et présent en base | PASS | `captures/rec-07.png` |
+| REC-07b | Changement de statut refusé | Connecté avec Evan, ouvrir un de ses tickets | Pas de modification possible | Le formulaire de statut n'est pas affiché ; une requête forcée est refusée par le service | PASS | `php tests/security.php` |
+| REC-08 | Accès non autorisé | Déconnecté, ouvrir `/index.php` ; connecté avec Evan, ouvrir `/ticket.php?id=3` (ticket de Steph) | Page protégée inaccessible | Redirection vers `/login.php` ; « Vous n'avez pas acces a ce ticket. » | PASS | `captures/rec-08.png` |
+| REC-09 | Connexion avec des données inattendues | Envoyer le formulaire de connexion avec `email[]=a` au lieu de `email=...` (requête modifiée) | Connexion refusée avec un message | `Fatal error: Uncaught TypeError` avec les chemins des fichiers | FAIL | ANO-02 |
+| REC-10 | Scripts d'exemple des jours précédents | Lancer chaque fichier de `examples/` avec `php` | Chaque démonstration s'exécute sans erreur | `examples/demo_polymorphism.php` s'arrête sur `Fatal error: Uncaught InvalidArgumentException: Priorite invalide.` | FAIL | ANO-04 |
+
+Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud.php`, `php tests/ticket-service.php`, `php tests/authentication.php`, `php tests/security.php`. Tous les tests affichent `[OK]`.
+
+## Anomalies
+
+| ID | Scénario | Comportement observé | Comportement attendu | Couche | Priorité | État |
+|---|---|---|---|---|---|---|
+| ANO-01 | REC-01b | Si MySQL est arrêté, l'exception de connexion n'est pas interceptée : PHP affiche une `Fatal error` avec la pile d'appels et les chemins des fichiers | Une page d'erreur simple, le détail écrit seulement dans les logs | Pages de `public/` (coordination de la requête) | Bloquante | À corriger |
+| ANO-02 | REC-09 | Un champ e-mail envoyé sous forme de tableau provoque une `TypeError` non maîtrisée | Les données reçues sont vérifiées et la connexion est refusée | `public/login.php` (données reçues) | Haute | À corriger |
+| ANO-03 | REC-04c | Un titre de plus de 180 caractères n'est pas validé par l'application : c'est la base qui le refuse | Message de validation clair, comme pour un titre vide | `TicketService` (règle métier) | Moyenne | À corriger |
+| ANO-04 | REC-10 | La démonstration du Jour 3 crée un ticket avec les anciennes valeurs françaises (`normale`, `ouvert`), refusées par l'entité depuis le Jour 4 | La démonstration s'exécute | Script d'exemple (`examples/`) | Basse | À corriger |
+
+### Reproduire les anomalies
+
+- **ANO-01** : clic gauche sur l'icône WAMP, MySQL, Service, Arrêter le service. Puis ouvrir `http://localhost:8000/login.php`.
+- **ANO-02** : sur la page de connexion, F12, renommer l'attribut `name="email"` du champ en `name="email[]"`, puis envoyer le formulaire.
+- **ANO-03** : connecté, F12, supprimer l'attribut `maxlength="180"` du champ Titre, saisir un titre de 200 caractères avec une description valide, puis envoyer.
+- **ANO-04** : `php examples/demo_polymorphism.php`.

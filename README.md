@@ -142,4 +142,10 @@ Les tests des jours précédents (`TicketTest.php`, `UserTest.php`, `Notificatio
 - Les priorités et les statuts utilisent les mêmes valeurs que la base : `low`, `normal`, `high`, `urgent` et `open`, `in_progress`, `resolved`, `closed`.
 - `TicketService` et `TicketController` utilisent maintenant MySQL. Les anciens tests et démos du service et du contrôleur en mémoire (`TicketServiceTest.php`, `TicketControllerTest.php`, `demo_service.php`, `demo_controller.php`) sont remplacés par `tests/ticket-service.php`.
 
+## Documentation des jours précédents
+
+- [Bilan du Jour 1](docs/bilan-j1.md)
+- [Modélisation](docs/modelisation.md)
+- [Relations entre objets](docs/relations-objets.md)
+
 Les réponses aux questions de recul sont dans [docs/questions-recul.md](docs/questions-recul.md).

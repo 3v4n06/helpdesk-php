@@ -1,78 +1,145 @@
-# Helpdesk PHP - Jour 3
+# Helpdesk PHP - Jour 4
 
 Application interne de gestion des incidents informatiques (tickets), développée en PHP orienté objet.
-Le Jour 3 réorganise le projet en une **architecture en couches** : entités, repositories, services et contrôleurs, chacun ayant une responsabilité claire.
+Le Jour 4 rend l'application **persistante** : les utilisateurs et les tickets sont enregistrés dans MySQL avec PDO. Il ajoute aussi une **authentification** et les premières **protections de sécurité**. L'architecture en couches du Jour 3 est conservée : entités, repositories, services et contrôleurs.
 
-## Prérequis
+## 1. Prérequis
 
-- PHP 8.4 en ligne de commande (version utilisée : 8.4.28)
+- PHP 8.4 (version utilisée : 8.4.28)
+- MySQL ou MariaDB (fourni par WampServer 3.4.3)
 - Composer (pour l'autoloading des classes)
 - Git
 
-Aucune base de données n'est nécessaire : les tickets sont stockés temporairement en mémoire.
+## 2. Extensions PHP nécessaires
+
+- `PDO`
+- `pdo_mysql`
+
+Vérification :
+
+```bash
+php -m
+```
+
+La liste doit contenir `PDO` et `pdo_mysql`. Si `pdo_mysql` manque, il faut l'activer dans le `php.ini` (`extension=pdo_mysql`).
 
 ## Structure des dossiers
 
 ```
 src/
+  Database/       connexion PDO : Database
   Entities/       objets métier : User, Client, Technician, Ticket, Comment, NotifiableInterface
-  Repositories/   accès aux données : TicketRepositoryInterface, InMemoryTicketRepository
-  Services/       règles métier : TicketService
-  Controllers/    coordination des demandes : TicketController
-public/
-  index.php       point d'entrée : scénario complet du Jour 3
-examples/         scripts de démonstration (Jour 2 et Jour 3)
+  Repositories/   accès aux données : TicketRepository, UserRepository (MySQL)
+                  et InMemoryTicketRepository (version en mémoire du Jour 3)
+  Services/       règles métier : TicketService, AuthService
+  Controllers/    coordination des demandes : TicketController, AuthController
+public/           pages web : index.php (liste et création), ticket.php (détail), login.php, logout.php
+templates/        affichage HTML : tickets/, auth/
+includes/         require_login.php (pages privées), csrf.php (jeton CSRF)
+database/         schema.sql, tests-schema.sql, seed.php
 tests/            scripts de test
-docs/             documentation des jours précédents
-composer.json     configuration de l'autoloading PSR-4 (App\ → src/)
+docs/             documentation (base de données, sécurité, questions de recul)
+captures/         captures d'écran
+.env.example      exemple de configuration de la connexion
 ```
 
-Toutes les classes de `src/` utilisent un namespace qui correspond à leur dossier (convention PSR-4), par exemple `App\Services\TicketService` dans `src/Services/TicketService.php`.
+## 3. Création de la base de données
 
-## Installation
+1. Démarrer WampServer (icône verte).
+2. Ouvrir phpMyAdmin (`http://localhost/phpmyadmin`), onglet **Importer**, choisir `database/schema.sql` et cliquer sur **Importer**.
+3. Vérifier que la base `helpdesk` contient les tables `users` et `tickets`.
+
+Explications sur les tables, les clés et les contraintes : [docs/base-de-donnees.md](docs/base-de-donnees.md).
+
+## 4. Configuration
+
+Les paramètres de connexion sont lus dans les variables d'environnement par `src/Database/Database.php` :
+
+| Variable | Valeur par défaut |
+|---|---|
+| DB_HOST | 127.0.0.1 |
+| DB_PORT | 3306 |
+| DB_NAME | helpdesk |
+| DB_USER | root |
+| DB_PASSWORD | (vide) |
+
+Les valeurs par défaut correspondent à WampServer. Pour en changer une, il faut la définir dans le terminal avant de lancer PHP, par exemple dans PowerShell :
+
+```powershell
+$env:DB_PORT = "3308"
+```
+
+Le fichier `.env.example` montre les variables à utiliser. Le vrai fichier `.env` (avec de vrais mots de passe) n'est jamais publié : il est exclu par `.gitignore`.
+
+## 5. Lancement
 
 ```bash
 composer dump-autoload
+php -S localhost:8000 -t public
 ```
 
-Cette commande génère le dossier `vendor/` et le fichier `vendor/autoload.php`, qui charge automatiquement les classes. Le dossier `vendor/` n'est pas versionné (voir `.gitignore`).
+Ouvrir ensuite `http://localhost:8000` dans le navigateur.
 
-## Lancement
+## 6. Utilisateurs de test
 
 ```bash
-php public/index.php
+php database/seed.php
 ```
 
-Le scénario crée un utilisateur et deux tickets, affiche la liste, consulte le premier ticket, le ferme, affiche à nouveau la liste, puis vérifie qu'une seconde fermeture est refusée.
+Ce script crée 4 comptes (mot de passe `MotDePasseTest123!` pour tous, enregistré sous forme de hash avec `password_hash()`) et 3 tickets :
 
-## Fonctionnalités
+| E-mail | Rôle |
+|---|---|
+| evan@example.com | user |
+| steph@example.com | user |
+| lebron@example.com | technician |
+| kevin@example.com | admin |
 
-- **Repository en mémoire** (`InMemoryTicketRepository`) : enregistrer (`save`), retrouver (`findById`), lister (`findAll`) et supprimer (`delete`) des tickets. Il respecte le contrat `TicketRepositoryInterface`. Il attribue un identifiant aux tickets créés par le service.
-- **Service métier** (`TicketService`) : créer, consulter, lister, fermer et supprimer un ticket, en appliquant les règles métier :
-  - le titre et la description sont obligatoires ;
-  - un nouveau ticket a le statut `ouvert` et est associé à un demandeur ;
-  - un ticket inexistant provoque une erreur explicite ;
-  - un ticket déjà fermé ne peut pas être fermé à nouveau ;
-  - la suppression d'un ticket inexistant est signalée.
-- **Contrôleur** (`TicketController`) : `index()`, `show()`, `create()` et `close()`. Il délègue tout au service et renvoie un tableau `["success" => ..., "ticket" => ...]` ou `["success" => false, "error" => ...]` en cas d'erreur métier.
+Les tests utilisent ces comptes. Pour avoir les bons identifiants (Evan = 1, Steph = 2, LeBron = 3, Kevin = 4), il faut lancer `seed.php` sur une base fraîchement créée.
+
+## 7. Fonctionnalités
+
+- **Connexion PDO** (`Database`) : une seule connexion par exécution, encodage `utf8mb4`, exceptions activées, erreurs techniques écrites dans les logs et jamais affichées.
+- **TicketRepository** : `findAll()`, `findById()`, `findByUserId()`, `create()`, `update()`, `delete()` avec des requêtes préparées.
+- **UserRepository** : `findById()`, `findByEmail()`.
+- **TicketService** : règles métier (titre obligatoire, description d'au moins 10 caractères, priorité autorisée, auteur existant, statut `open` à la création), modification du statut et contrôle des droits.
+- **AuthService** et **AuthController** : connexion par e-mail et mot de passe avec `password_verify()`, session régénérée après connexion, déconnexion.
+- **Pages web** : liste des tickets, création, détail d'un ticket, modification du statut (technicien et administrateur).
+- **Sécurité** : pages privées protégées, jeton CSRF sur les formulaires, échappement HTML, contrôle des droits côté serveur, méthodes HTTP limitées à GET et POST. Détails : [docs/securite.md](docs/securite.md).
 
 Le contrôleur coordonne, le service décide, et le repository accède aux données.
 
-## Tests réalisés
+## 8. Tests réalisés
+
+Prérequis : base créée et `php database/seed.php` lancé.
 
 ```bash
-php tests/TicketRepositoryTest.php   # activité 2 : repository
-php tests/TicketServiceTest.php      # activité 3 : règles métier
-php tests/TicketControllerTest.php   # activité 4 : contrôleur
+php tests/connection.php       # UC-04.2 : connexion PDO
+php tests/ticket-crud.php      # UC-04.3 : CRUD du TicketRepository
+php tests/ticket-service.php   # UC-04.4 : service et contrôleur
+php tests/authentication.php   # UC-04.5 : authentification
+php tests/security.php         # UC-04.6 : sécurité
 ```
 
-Les tests affichent `[OK]` ou `[ERREUR]` devant chaque vérification. Les tests des jours précédents (`TicketTest.php`, `UserTest.php`, `NotificationTest.php`, `test-ticket.php`) fonctionnent toujours.
+Les tests affichent `[OK]` ou `[ERREUR]` devant chaque vérification.
 
-Des scripts de démonstration sont aussi disponibles : `examples/demo_repository.php`, `examples/demo_service.php` et `examples/demo_controller.php`.
+- Tests SQL du schéma : `database/tests-schema.sql`, à exécuter bloc par bloc dans phpMyAdmin.
+- Tests de connexion avec de mauvais paramètres : `$env:DB_NAME = "inconnue"` ou `$env:DB_PASSWORD = "faux"` avant `php tests/connection.php`. Le message affiché est « Connexion à la base de données impossible », sans les identifiants.
+- Tests dans le navigateur (session, CSRF, accès) : voir [docs/securite.md](docs/securite.md).
 
-## Limites connues
+Les tests des jours précédents (`TicketTest.php`, `UserTest.php`, `NotificationTest.php`, `TicketRepositoryTest.php`, `test-ticket.php`) fonctionnent toujours.
 
-- Les données sont perdues à la fin de chaque exécution, car elles sont stockées en mémoire.
-- Les exceptions personnalisées (dossier `src/Exceptions/`, `TicketNotFoundException`) font partie de la partie complémentaire et ne sont pas encore réalisées.
-- Les scripts du Jour 2 dans `examples/` et `tests/` chargent encore leurs classes avec `require_once`.
-- Il n'y a pas encore d'interface web : le projet s'utilise dans le terminal.
+## 9. Fonctionnalités non terminées
+
+- Seule la partie obligatoire du TP est réalisée. Les parties complémentaire et avancée (transactions, pagination, filtres, historique, objets `Ticket` retournés par le repository, tests automatisés) ne sont pas faites.
+- Les repositories retournent des tableaux associatifs et non des objets `Ticket`.
+- La suppression d'un ticket existe dans le repository et le service, mais pas dans l'interface web.
+- Les catégories et les commentaires ne sont pas encore enregistrés en base.
+
+## Changements par rapport au Jour 3
+
+- L'entité `Ticket` garde l'identifiant de son auteur (`userId`) au lieu de l'objet `User`, comme la colonne `user_id` de la table `tickets`. Elle a aussi une méthode `getDescription()`.
+- Les priorités et les statuts utilisent les mêmes valeurs que la base : `low`, `normal`, `high`, `urgent` et `open`, `in_progress`, `resolved`, `closed`.
+- `TicketService` et `TicketController` utilisent maintenant MySQL. Les anciens tests et démos du service et du contrôleur en mémoire (`TicketServiceTest.php`, `TicketControllerTest.php`, `demo_service.php`, `demo_controller.php`) sont remplacés par `tests/ticket-service.php`.
+
+Les réponses aux questions de recul sont dans [docs/questions-recul.md](docs/questions-recul.md).

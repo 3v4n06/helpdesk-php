@@ -8,7 +8,14 @@
 <body>
 <div class="container py-4">
 
-    <h1 class="mb-4">Tickets</h1>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Tickets</h1>
+        <div>
+            <?= htmlspecialchars($user['firstname'] . ' ' . $user['lastname'], ENT_QUOTES, 'UTF-8') ?>
+            (<?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?>)
+            <a href="/logout.php" class="btn btn-outline-secondary btn-sm ms-2">Deconnexion</a>
+        </div>
+    </div>
 
     <?php if (isset($_GET['created'])): ?>
         <div class="alert alert-success">Le ticket a ete cree.</div>

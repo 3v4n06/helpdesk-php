@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../includes/require_login.php';
 
 use App\Controllers\TicketController;
 use App\Repositories\TicketRepository;
@@ -11,8 +12,8 @@ $controller = new TicketController(
     new TicketService(new TicketRepository(), new UserRepository())
 );
 
-
-$userId = 1;
+$user = $_SESSION['user'];
+$userId = (int) $user['id'];
 
 $error = null;
 

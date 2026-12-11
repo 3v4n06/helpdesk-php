@@ -7,7 +7,7 @@ use App\Database\Database;
 $pdo = Database::getConnection();
 
 
-$password = 'Mdp123!';
+$password = 'MotDePasseTest123!';
 $hash = password_hash($password, PASSWORD_DEFAULT);
 
 $users = [

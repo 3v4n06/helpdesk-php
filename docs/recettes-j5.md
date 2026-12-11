@@ -19,7 +19,7 @@ Statuts possibles : **PASS** (conforme), **FAIL** (non conforme), **BLOCKED** (i
 | ID | Scénario | Étapes | Résultat attendu | Résultat observé | Statut | Preuve |
 |---|---|---|---|---|---|---|
 | REC-01 | Ouverture de l'application | WAMP démarré, ouvrir `http://localhost:8000` | La page s'affiche sans erreur | Redirection vers la page de connexion, qui s'affiche sans erreur | PASS | `captures/rec-01.png` |
-| Avant correction : erreur PHP non interceptée (erreur 500 du navigateur, `Fatal error: Uncaught RuntimeException` dans le terminal). Après correction : page « Service indisponible » (code 500), détail dans les logs uniquement | PASS (après ANO-01) | `captures/rec-01b.png` |
+| REC-01b | Ouverture avec la base arrêtée | Arrêter MySQL dans WAMP, ouvrir `http://localhost:8000/login.php` | Un message compréhensible, sans détail technique | Avant correction : erreur PHP non interceptée (erreur 500 du navigateur, `Fatal error: Uncaught RuntimeException` dans le terminal). Après correction : page « Service indisponible » (code 500) sur `/login.php`, `/index.php` et `/ticket.php`, détail dans les logs uniquement | PASS (après ANO-01) | `captures/rec-01b.png` |
 | REC-02 | Affichage de la liste | Se connecter avec Evan | Les tickets existants sont affichés | Les tickets d'Evan sont affichés (id, titre, statut, priorité, date) | PASS | `captures/rec-02.png` |
 | REC-03 | Création valide | Titre « Clavier defectueux », description « Plusieurs touches ne repondent plus. », priorité Haute | Le ticket est enregistré et identifiable | Message « Le ticket a ete cree. », le ticket apparaît dans la liste et dans la table `tickets` (phpMyAdmin) avec le statut `open` | PASS | ID du ticket : 16 |
 | REC-04 | Création invalide : titre vide | Titre composé d'espaces, description valide | Erreur affichée, aucun ticket créé | Message « Titre vide. », aucun ticket ajouté | PASS | `captures/rec-04.png` |
@@ -30,7 +30,7 @@ Statuts possibles : **PASS** (conforme), **FAIL** (non conforme), **BLOCKED** (i
 | REC-07 | Changement de statut | Connecté avec LeBron, ouvrir un ticket, choisir « En cours », Enregistrer | Le statut est modifié et enregistré | Message « Le statut a ete modifie. », statut `in_progress` affiché et présent en base | PASS | `captures/rec-07.png` |
 | REC-07b | Changement de statut refusé | Connecté avec Evan, ouvrir un de ses tickets | Pas de modification possible | Le formulaire de statut n'est pas affiché ; une requête forcée est refusée par le service | PASS | `php tests/security.php` |
 | REC-08 | Accès non autorisé | Déconnecté, ouvrir `/index.php` ; connecté avec Evan, ouvrir `/ticket.php?id=3` (ticket de Steph) | Page protégée inaccessible | Redirection vers `/login.php` ; « Vous n'avez pas acces a ce ticket. » | PASS | `captures/rec-08.png` |
-| REC-09 | Connexion avec des données inattendues | Envoyer le formulaire de connexion avec `email[]=a` au lieu de `email=...` (requête modifiée) | Connexion refusée avec un message | `Fatal error: Uncaught TypeError` avec les chemins des fichiers | FAIL | ANO-02 |
+| REC-09 | Connexion avec des données inattendues | Sur la page de connexion, F12, remplacer `name="email"` par `name="email[]"`, puis envoyer le formulaire | Connexion refusée avec un message | Avant correction : erreur HTTP 500, `Fatal error: Uncaught TypeError` dans le terminal. Après correction : « E-mail ou mot de passe incorrect. » | PASS (après ANO-02) | `captures/rec-09.png` |
 | REC-10 | Scripts d'exemple des jours précédents | Lancer chaque fichier de `examples/` avec `php` | Chaque démonstration s'exécute sans erreur | `examples/demo_polymorphism.php` s'arrête sur `Fatal error: Uncaught InvalidArgumentException: Priorite invalide.` | FAIL | ANO-04 |
 
 Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud.php`, `php tests/ticket-service.php`, `php tests/authentication.php`, `php tests/security.php`. Tous les tests affichent `[OK]`.
@@ -50,3 +50,18 @@ Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud
 - **ANO-02** : sur la page de connexion, F12, renommer l'attribut `name="email"` du champ en `name="email[]"`, puis envoyer le formulaire.
 - **ANO-03** : connecté, F12, supprimer l'attribut `maxlength="180"` du champ Titre, saisir un titre de 200 caractères avec une description valide, puis envoyer.
 - **ANO-04** : `php examples/demo_polymorphism.php`.
+
+
+## Corrections et non-régression
+
+### ANO-01 : erreur technique non maîtrisée si la base est indisponible
+
+- **Correction** : les pages `public/index.php`, `public/ticket.php`, `public/login.php` et `public/logout.php` entourent leur traitement d'un `try / catch (Throwable $exception)`. En cas d'erreur, le détail est écrit dans les logs avec `error_log()`, la réponse a le code 500 et la page `templates/errors/500.php` s'affiche. La déconnexion ferme la session même si la base est indisponible.
+- **Scénario rejoué** : REC-01b (MySQL arrêté) affiche la page « Service indisponible » sur `/login.php`, `/index.php` et `/ticket.php`, sans chemin ni message technique.
+- **Non-régression** : MySQL redémarré, connexion, liste, création (ticket de test #20, supprimé ensuite), détail et ticket inexistant (404) rejoués : PASS.
+
+### ANO-02 : données de connexion non vérifiées
+
+- **Correction** : `public/login.php` vérifie avec `is_string()` que l'e-mail et le mot de passe reçus sont du texte avant d'appeler `AuthController::login()`. Sinon, la connexion est refusée avec le message habituel.
+- **Scénario rejoué** : REC-09 (`email[]`) affiche « E-mail ou mot de passe incorrect. ».
+- **Non-régression** : connexion avec `evan@example.com` : PASS ; mauvais mot de passe refusé : PASS ; `php tests/authentication.php` : tous les tests `[OK]`.

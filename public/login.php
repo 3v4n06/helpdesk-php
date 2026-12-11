@@ -19,11 +19,13 @@ try {
 
     $error = null;
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $success = $controller->login(
-            $_POST['email'] ?? '',
-            $_POST['password'] ?? ''
-        );
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $email = $_POST['email'] ?? '';
+        $password = $_POST['password'] ?? '';
+
+        $success = is_string($email)
+            && is_string($password)
+            && $controller->login($email, $password);
 
         if ($success) {
             header('Location: /index.php');

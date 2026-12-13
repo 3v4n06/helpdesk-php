@@ -169,7 +169,10 @@ Documents de recette et de sécurité :
 - [docs/revue-securite-j5.md](docs/revue-securite-j5.md) : checklist de sécurité du Jour 5 ;
 - [docs/securite.md](docs/securite.md) : protections mises en place au Jour 4 et tests navigateur ;
 - `database/tests-schema.sql` : tests SQL du schéma (à exécuter bloc par bloc dans phpMyAdmin) ;
-- `captures/` : captures d'écran des pages principales.
+- `captures/` : captures d'écran des pages principales ;
+- [docs/livraison-j5.md](docs/livraison-j5.md) : checklist de livraison ;
+- [docs/questions-recul-j5.md](docs/questions-recul-j5.md) : questions de recul du Jour 5.
+
 
 ## Limites connues
 

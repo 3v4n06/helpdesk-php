@@ -17,12 +17,14 @@ if (isset($_SESSION['user'])) {
 try {
     $controller = new AuthController(new AuthService(new UserRepository()));
 
+    $pageTitle = 'Connexion';
     $error = null;
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = $_POST['email'] ?? '';
         $password = $_POST['password'] ?? '';
 
+        // Les donnees recues doivent etre du texte avant d'etre transmises au controleur
         $success = is_string($email)
             && is_string($password)
             && $controller->login($email, $password);

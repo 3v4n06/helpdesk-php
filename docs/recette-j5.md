@@ -82,3 +82,20 @@ Tests automatiques rejoués : `php tests/connection.php`, `php tests/ticket-crud
 
 - `strlen()` compte les octets : une lettre accentuée compte pour 2, donc un titre très accentué peut être refusé un peu avant 180 caractères.
 - Si la base est indisponible, l'utilisateur voit une page d'erreur générale : il n'existe pas de page de maintenance spécifique.
+
+
+## Rejeu après l'activité 4 (interface)
+
+Les erreurs de saisie sont maintenant affichées sous chaque champ, et les valeurs saisies sont conservées. Les messages viennent tous de `TicketService::validateTicket()` :
+
+| Scénario | Résultat observé après l'activité 4 | Statut |
+|---|---|---|
+| REC-03 Création valide | Message « Le ticket a ete cree. », ticket visible dans la liste avec ses badges | PASS |
+| REC-04 Titre vide | Champ Titre en rouge avec « Le titre est obligatoire. », aucun ticket créé | PASS |
+| REC-04b Description trop courte | Champ Description en rouge avec « La description est trop courte (10 caracteres minimum). » | PASS |
+| REC-04c Titre de plus de 180 caractères | Champ Titre en rouge avec « Le titre ne doit pas depasser 180 caracteres. » | PASS |
+| REC-05 Détail | Badges de statut et de priorité, statut actuel présélectionné dans le formulaire | PASS |
+| REC-06 Identifiant inexistant | Titre « Ticket introuvable » et message « Le ticket #999 est introuvable. » (404) | PASS |
+| Affichage mobile | Menu replié dans un bouton ☰, tableau qui défile horizontalement | PASS |
+
+Captures : `captures/page-connexion.png`, `captures/page-liste.png`, `captures/page-creation-erreurs.png`, `captures/page-detail.png`, `captures/page-mobile.png`.

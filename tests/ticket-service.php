@@ -16,8 +16,7 @@ function check(string $label, bool $result): void
     }
 }
 
-echo "=== Tests du service et du controleur (UC-04.4) ===" . PHP_EOL;
-
+echo "=== Tests du service et du controleur (UC-04.4) ===";
 $repository = new TicketRepository();
 $service = new TicketService($repository, new UserRepository());
 $controller = new TicketController($service);

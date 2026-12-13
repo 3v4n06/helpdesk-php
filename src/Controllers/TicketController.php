@@ -38,6 +38,12 @@ class TicketController
     public function create(string $title, string $description, string $priority, int $userId): array
     {
         try {
+            $errors = $this->ticketService->validateTicket($title, $description, $priority);
+
+            if (!empty($errors)) {
+                return ["success" => false, "errors" => $errors, "error" => implode(' ', $errors)];
+            }
+
             $ticket = new Ticket(null, $title, $description, $priority, "open", $userId);
 
             $id = $this->ticketService->createTicket($ticket);

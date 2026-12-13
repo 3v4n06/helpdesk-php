@@ -23,7 +23,12 @@ try {
     $user = $_SESSION['user'];
     $userId = (int) $user['id'];
 
+    $pageTitle = 'Tickets';
     $error = null;
+    $errors = [];
+
+    // Valeurs du formulaire, reaffichees si la creation echoue
+    $old = ['title' => '', 'description' => '', 'priority' => 'normal'];
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         checkCsrf();
@@ -35,6 +40,8 @@ try {
         if (!is_string($title) || !is_string($description) || !is_string($priority)) {
             $error = 'Donnees du formulaire invalides.';
         } else {
+            $old = ['title' => $title, 'description' => $description, 'priority' => $priority];
+
             $result = $controller->create($title, $description, $priority, $userId);
 
             if ($result['success']) {
@@ -43,6 +50,7 @@ try {
             }
 
             $error = $result['error'];
+            $errors = $result['errors'] ?? [];
         }
     }
 

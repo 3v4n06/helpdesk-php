@@ -23,6 +23,7 @@ try {
     $user = $_SESSION['user'];
     $id = (int) ($_GET['id'] ?? 0);
 
+    $pageTitle = 'Ticket #' . $id;
     $error = null;
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {

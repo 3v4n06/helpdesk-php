@@ -9,9 +9,9 @@ use App\Repositories\TicketRepository;
 function check(string $label, bool $result): void
 {
     if ($result) {
-        echo "[OK]     " . $label;
+        echo "[OK]     " . $label . PHP_EOL;
     } else {
-        echo "[ERREUR] " . $label;
+        echo "[ERREUR] " . $label . PHP_EOL;
     }
 }
 

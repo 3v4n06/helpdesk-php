@@ -16,24 +16,18 @@ class TicketService
     ) {
     }
 
-    public function createTicket(Ticket $ticket): int
+    public function validateTicket(string $title, string $description, string $priority): array
     {
-        if (trim($ticket->getTitle()) === '') {
-            throw new InvalidArgumentException(
-                'Le titre est obligatoire.'
-            );
+        $errors = [];
+
+        if (trim($title) === '') {
+            $errors['title'] = 'Le titre est obligatoire.';
+        } elseif (strlen(trim($title)) > 180) {
+            $errors['title'] = 'Le titre ne doit pas depasser 180 caracteres.';
         }
 
-        if (strlen(trim($ticket->getTitle())) > 180) {
-            throw new InvalidArgumentException(
-                'Le titre ne doit pas depasser 180 caracteres.'
-            );
-        }
-
-        if (strlen(trim($ticket->getDescription())) < 10) {
-            throw new InvalidArgumentException(
-                'La description est trop courte.'
-            );
+        if (strlen(trim($description)) < 10) {
+            $errors['description'] = 'La description est trop courte (10 caracteres minimum).';
         }
 
         $priorities = [
@@ -43,14 +37,23 @@ class TicketService
             'urgent'
         ];
 
-        if (!in_array(
-            $ticket->getPriority(),
-            $priorities,
-            true
-        )) {
-            throw new InvalidArgumentException(
-                'Priorite invalide.'
-            );
+        if (!in_array($priority, $priorities, true)) {
+            $errors['priority'] = 'Priorite invalide.';
+        }
+
+        return $errors;
+    }
+
+    public function createTicket(Ticket $ticket): int
+    {
+        $errors = $this->validateTicket(
+            $ticket->getTitle(),
+            $ticket->getDescription(),
+            $ticket->getPriority()
+        );
+
+        if (!empty($errors)) {
+            throw new InvalidArgumentException(implode(' ', $errors));
         }
 
         if ($this->users->findById($ticket->getUserId()) === null) {
@@ -110,7 +113,8 @@ class TicketService
         if ($user['role'] !== 'technician' && $user['role'] !== 'admin') {
             throw new RuntimeException("Vous n'avez pas le droit de modifier le statut d'un ticket.");
         }
-        $row = $this->getTicket($id, $user);
+
+        $row = $this->getTicketForUser($id, $user);
 
         if ($row['status'] === $status) {
             throw new RuntimeException("Le ticket #" . $id . " a deja ce statut.");
